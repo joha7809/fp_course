@@ -33,7 +33,7 @@ library
 
   build-depends:      base >= 4 && < 5
                     , containers >= 0.5 && < 0.7
-                    , time >= 1.8 && < 1.10
+                    , time >= 1.8 && < 1.13
 
   ghc-options:        -Wall
                       -fwarn-incomplete-uni-patterns
@@ -46,8 +46,11 @@ library
   default-extensions: NoImplicitPrelude
                       ScopedTypeVariables
                       InstanceSigs
+                      OverloadedStrings
+                      RebindableSyntax
+                      TypeApplications
 
-  hs-source-dirs:     src
+  hs-source-dirs:     ../src
 
   -- Keep Test.Loader at the top so it's the default target in the
   -- cabal repl command.
