@@ -40,3 +40,4 @@ ops/*.retry
 
 # nix
 result
+.direnv/

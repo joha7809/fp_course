@@ -25,14 +25,7 @@
               pkgs.haskell-language-server
               pkgs.cabal-install
               pkgs.ghcid
-              pkgs.fish
             ];
-
-            shellHook = ''
-              if [[ $- == *i* ]]; then
-                exec ${pkgs.fish}/bin/fish
-              fi
-            '';
           };
         });
     };
