@@ -1,3 +1,4 @@
+{-# LANGUAGE GADTs #-}
 {-# LANGUAGE InstanceSigs #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RebindableSyntax #-}
@@ -103,7 +104,7 @@ instance (Monad k) => Monad (StateT s k) where
         StateT
             ((\(a, s) -> runStateT (f a) s) <=< sTa)
 
--- (\s -> (\(a, s') -> runStateT (fM a) s') =<< sTa s)
+-- ) (\s -> (\(a, s') -> runStateT (fM a) s') =<< sTa s)
 
 -- | A `State'` is `StateT` specialised to the `ExactlyOne` functor.
 type State' s a =
@@ -128,8 +129,7 @@ runState' ::
     State' s a ->
     s ->
     (a, s)
-runState' =
-    error "todo: Course.StateT#runState'"
+runState' (StateT f) = runExactlyOne . f
 
 {- | Run the `StateT` seeded with `s` and retrieve the resulting state.
 
@@ -141,8 +141,7 @@ execT ::
     StateT s k a ->
     s ->
     k s
-execT =
-    error "todo: Course.StateT#execT"
+execT (StateT f) s = snd <$> f s
 
 {- | Run the `State'` seeded with `s` and retrieve the resulting state.
 
@@ -153,8 +152,7 @@ exec' ::
     State' s a ->
     s ->
     s
-exec' =
-    error "todo: Course.StateT#exec'"
+exec' (StateT f) = snd . runExactlyOne . f
 
 {- | Run the `StateT` seeded with `s` and retrieve the resulting value.
 
@@ -166,8 +164,7 @@ evalT ::
     StateT s k a ->
     s ->
     k a
-evalT =
-    error "todo: Course.StateT#evalT"
+evalT (StateT f) = (fst <$>) . f
 
 {- | Run the `State'` seeded with `s` and retrieve the resulting value.
 
@@ -178,8 +175,7 @@ eval' ::
     State' s a ->
     s ->
     a
-eval' =
-    error "todo: Course.StateT#eval'"
+eval' (StateT f) = fst . runExactlyOne . f
 
 {- | A `StateT` where the state also distributes into the produced value.
 
@@ -189,8 +185,7 @@ eval' =
 getT ::
     (Applicative k) =>
     StateT s k s
-getT =
-    error "todo: Course.StateT#getT"
+getT = StateT (\s -> pure (s, s))
 
 {- | A `StateT` where the resulting state is seeded with the given value.
 
@@ -204,8 +199,7 @@ putT ::
     (Applicative k) =>
     s ->
     StateT s k ()
-putT =
-    error "todo: Course.StateT#putT"
+putT s = StateT (\_ -> pure ((), s))
 
 {- | Remove all duplicate elements in a `List`.
 
@@ -217,8 +211,13 @@ distinct' ::
     (Ord a) =>
     List a ->
     List a
-distinct' =
-    error "todo: Course.StateT#distinct'"
+distinct' xs = eval' (filtering f xs) S.empty
+  where
+    f :: (Ord a) => a -> StateT (S.Set a) ExactlyOne Bool
+    f a = do
+        s <- getT
+        putT (S.insert a s)
+        pure (S.notMember a s)
 
 {- | Remove all duplicate elements in a `List`.
 However, if you see a value greater than `100` in the list,
@@ -236,14 +235,17 @@ distinctF ::
     (Ord a, Num a) =>
     List a ->
     Optional (List a)
-distinctF =
-    error "todo: Course.StateT#distinctF"
+distinctF xs = evalT (filtering f xs) S.empty
+  where
+    f :: (Ord a, Num a) => a -> StateT (S.Set a) Optional Bool
+    f a = do
+        s <- getT
+        putT (S.insert a s)
+        if a > 100 then StateT $ const Empty else pure (S.notMember a s)
 
 -- | An `OptionalT` is a functor of an `Optional` value.
-data OptionalT k a = OptionalT
-    { runOptionalT ::
-        k (Optional a)
-    }
+data OptionalT k a where
+    OptionalT :: {runOptionalT :: k (Optional a)} -> OptionalT k a
 
 {- | Implement the `Functor` instance for `OptionalT k` given a Functor k.
 
@@ -255,8 +257,10 @@ instance (Functor k) => Functor (OptionalT k) where
         (a -> b) ->
         OptionalT k a ->
         OptionalT k b
-    (<$>) =
-        error "todo: Course.StateT (<$>)#instance (OptionalT k)"
+    f <$> (OptionalT kOa) = OptionalT (fmap2 f kOa)
+
+fmap2 :: (Functor k1, Functor k2) => (a -> b) -> k1 (k2 a) -> k1 (k2 b)
+fmap2 = (<$>) . (<$>)
 
 {- | Implement the `Applicative` instance for `OptionalT k` given a Monad k.
 
