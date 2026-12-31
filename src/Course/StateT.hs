@@ -26,17 +26,17 @@ import qualified Prelude as P
 
 -- | A `StateT` is a function from a state value `s` to a functor k of (a produced value `a`, and a resulting state `s`).
 newtype StateT s k a
-    = StateT
-        ( s ->
-          k (a, s)
-        )
+  = StateT
+      ( s ->
+        k (a, s)
+      )
 
 runStateT ::
-    StateT s k a ->
-    s ->
-    k (a, s)
+  StateT s k a ->
+  s ->
+  k (a, s)
 runStateT (StateT f) =
-    f
+  f
 
 {- | Implement the `Functor` instance for @StateT s k@ given a @Functor k@.
 
@@ -44,11 +44,11 @@ runStateT (StateT f) =
 [(3,0)]
 -}
 instance (Functor k) => Functor (StateT s k) where
-    (<$>) ::
-        (a -> b) ->
-        StateT s k a ->
-        StateT s k b
-    f <$> StateT g = StateT (\s -> first f <$> (g s))
+  (<$>) ::
+    (a -> b) ->
+    StateT s k a ->
+    StateT s k b
+  f <$> StateT g = StateT (\s -> first f <$> (g s))
 
 {- | Implement the `Applicative` instance for @StateT s k@ given a @Monad k@.
 
@@ -68,17 +68,17 @@ Full (4,[0,1,2])
 [(4,[0,1,2]),(5,[0,1,2])]
 -}
 instance (Monad k) => Applicative (StateT s k) where
-    pure ::
-        a ->
-        StateT s k a
-    pure a = StateT (\s -> pure (a, s))
+  pure ::
+    a ->
+    StateT s k a
+  pure a = StateT (\s -> pure (a, s))
 
-    (<*>) ::
-        StateT s k (a -> b) ->
-        StateT s k a ->
-        StateT s k b
-    StateT fT <*> StateT gT =
-        StateT ((\(h, s') -> first h <$> gT s') <=< fT)
+  (<*>) ::
+    StateT s k (a -> b) ->
+    StateT s k a ->
+    StateT s k b
+  StateT fT <*> StateT gT =
+    StateT ((\(h, s') -> first h <$> gT s') <=< fT)
 
 -- StateT fT <*> StateT gT =
 --   StateT
@@ -96,19 +96,19 @@ Make sure the state value is passed through in `bind`.
 ((),16)
 -}
 instance (Monad k) => Monad (StateT s k) where
-    (=<<) ::
-        (a -> StateT s k b) ->
-        StateT s k a ->
-        StateT s k b
-    f =<< StateT sTa =
-        StateT
-            ((\(a, s) -> runStateT (f a) s) <=< sTa)
+  (=<<) ::
+    (a -> StateT s k b) ->
+    StateT s k a ->
+    StateT s k b
+  f =<< StateT sTa =
+    StateT
+      ((\(a, s) -> runStateT (f a) s) <=< sTa)
 
 -- ) (\s -> (\(a, s') -> runStateT (fM a) s') =<< sTa s)
 
 -- | A `State'` is `StateT` specialised to the `ExactlyOne` functor.
 type State' s a =
-    StateT s ExactlyOne a
+  StateT s ExactlyOne a
 
 {- | Provide a constructor for `State'` values
 
@@ -116,8 +116,8 @@ type State' s a =
 ExactlyOne ((),1)
 -}
 state' ::
-    (s -> (a, s)) ->
-    State' s a
+  (s -> (a, s)) ->
+  State' s a
 state' f = StateT (ExactlyOne . f)
 
 {- | Provide an unwrapper for `State'` values.
@@ -126,9 +126,9 @@ state' f = StateT (ExactlyOne . f)
 ((),1)
 -}
 runState' ::
-    State' s a ->
-    s ->
-    (a, s)
+  State' s a ->
+  s ->
+  (a, s)
 runState' (StateT f) = runExactlyOne . f
 
 {- | Run the `StateT` seeded with `s` and retrieve the resulting state.
@@ -137,10 +137,10 @@ runState' (StateT f) = runExactlyOne . f
 Full 3
 -}
 execT ::
-    (Functor k) =>
-    StateT s k a ->
-    s ->
-    k s
+  (Functor k) =>
+  StateT s k a ->
+  s ->
+  k s
 execT (StateT f) s = snd <$> f s
 
 {- | Run the `State'` seeded with `s` and retrieve the resulting state.
@@ -149,9 +149,9 @@ execT (StateT f) s = snd <$> f s
 3
 -}
 exec' ::
-    State' s a ->
-    s ->
-    s
+  State' s a ->
+  s ->
+  s
 exec' (StateT f) = snd . runExactlyOne . f
 
 {- | Run the `StateT` seeded with `s` and retrieve the resulting value.
@@ -160,10 +160,10 @@ exec' (StateT f) = snd . runExactlyOne . f
 Full True
 -}
 evalT ::
-    (Functor k) =>
-    StateT s k a ->
-    s ->
-    k a
+  (Functor k) =>
+  StateT s k a ->
+  s ->
+  k a
 evalT (StateT f) = (fst <$>) . f
 
 {- | Run the `State'` seeded with `s` and retrieve the resulting value.
@@ -172,9 +172,9 @@ evalT (StateT f) = (fst <$>) . f
 False
 -}
 eval' ::
-    State' s a ->
-    s ->
-    a
+  State' s a ->
+  s ->
+  a
 eval' (StateT f) = fst . runExactlyOne . f
 
 {- | A `StateT` where the state also distributes into the produced value.
@@ -183,8 +183,8 @@ eval' (StateT f) = fst . runExactlyOne . f
 [(3,3)]
 -}
 getT ::
-    (Applicative k) =>
-    StateT s k s
+  (Applicative k) =>
+  StateT s k s
 getT = StateT (\s -> pure (s, s))
 
 {- | A `StateT` where the resulting state is seeded with the given value.
@@ -196,9 +196,9 @@ getT = StateT (\s -> pure (s, s))
 [((),2)]
 -}
 putT ::
-    (Applicative k) =>
-    s ->
-    StateT s k ()
+  (Applicative k) =>
+  s ->
+  StateT s k ()
 putT s = StateT (\_ -> pure ((), s))
 
 {- | Remove all duplicate elements in a `List`.
@@ -208,16 +208,16 @@ putT s = StateT (\_ -> pure ((), s))
 prop> \xs -> distinct' xs == distinct' (flatMap (\x -> x :. x :. Nil) xs)
 -}
 distinct' ::
-    (Ord a) =>
-    List a ->
-    List a
+  (Ord a) =>
+  List a ->
+  List a
 distinct' xs = eval' (filtering f xs) S.empty
-  where
-    f :: (Ord a) => a -> StateT (S.Set a) ExactlyOne Bool
-    f a = do
-        s <- getT
-        putT (S.insert a s)
-        pure (S.notMember a s)
+ where
+  f :: (Ord a) => a -> StateT (S.Set a) ExactlyOne Bool
+  f a = do
+    s <- getT
+    putT (S.insert a s)
+    pure (S.notMember a s)
 
 {- | Remove all duplicate elements in a `List`.
 However, if you see a value greater than `100` in the list,
@@ -232,20 +232,20 @@ Full [1,2,3]
 Empty
 -}
 distinctF ::
-    (Ord a, Num a) =>
-    List a ->
-    Optional (List a)
+  (Ord a, Num a) =>
+  List a ->
+  Optional (List a)
 distinctF xs = evalT (filtering f xs) S.empty
-  where
-    f :: (Ord a, Num a) => a -> StateT (S.Set a) Optional Bool
-    f a = do
-        s <- getT
-        putT (S.insert a s)
-        if a > 100 then StateT $ const Empty else pure (S.notMember a s)
+ where
+  f :: (Ord a, Num a) => a -> StateT (S.Set a) Optional Bool
+  f a = do
+    s <- getT
+    putT (S.insert a s)
+    if a > 100 then StateT $ const Empty else pure (S.notMember a s)
 
 -- | An `OptionalT` is a functor of an `Optional` value.
 data OptionalT k a where
-    OptionalT :: {runOptionalT :: k (Optional a)} -> OptionalT k a
+  OptionalT :: {runOptionalT :: k (Optional a)} -> OptionalT k a
 
 {- | Implement the `Functor` instance for `OptionalT k` given a Functor k.
 
@@ -253,11 +253,11 @@ data OptionalT k a where
 [Full 2,Empty]
 -}
 instance (Functor k) => Functor (OptionalT k) where
-    (<$>) ::
-        (a -> b) ->
-        OptionalT k a ->
-        OptionalT k b
-    f <$> (OptionalT kOa) = OptionalT (fmap2 f kOa)
+  (<$>) ::
+    (a -> b) ->
+    OptionalT k a ->
+    OptionalT k b
+  f <$> (OptionalT kOa) = OptionalT (fmap2 f kOa)
 
 fmap2 :: (Functor k1, Functor k2) => (a -> b) -> k1 (k2 a) -> k1 (k2 b)
 fmap2 = (<$>) . (<$>)
@@ -288,18 +288,23 @@ fmap2 = (<$>) . (<$>)
 [Full 2,Empty,Full 3,Empty]
 -}
 instance (Monad k) => Applicative (OptionalT k) where
-    pure ::
-        a ->
-        OptionalT k a
-    pure =
-        error "todo: Course.StateT pure#instance (OptionalT k)"
+  pure ::
+    a ->
+    OptionalT k a
+  pure a = OptionalT (pure (pure a))
 
-    (<*>) ::
-        OptionalT k (a -> b) ->
-        OptionalT k a ->
-        OptionalT k b
-    (<*>) =
-        error "todo: Course.StateT (<*>)#instance (OptionalT k)"
+  (<*>) ::
+    OptionalT k (a -> b) ->
+    OptionalT k a ->
+    OptionalT k b
+  OptionalT kf <*> OptionalT ka =
+    OptionalT
+      ( do
+          optF <- kf
+          case optF of
+            Full f -> fmap2 f ka
+            Empty -> pure Empty
+      )
 
 {- | Implement the `Monad` instance for `OptionalT k` given a Monad k.
 
@@ -307,17 +312,23 @@ instance (Monad k) => Applicative (OptionalT k) where
 [Full 2,Full 3,Empty]
 -}
 instance (Monad k) => Monad (OptionalT k) where
-    (=<<) ::
-        (a -> OptionalT k b) ->
-        OptionalT k a ->
-        OptionalT k b
-    (=<<) =
-        error "todo: Course.StateT (=<<)#instance (OptionalT k)"
+  (=<<) ::
+    (a -> OptionalT k b) ->
+    OptionalT k a ->
+    OptionalT k b
+  f =<< OptionalT ka =
+    OptionalT
+      ( do
+          optA <- ka
+          case optA of
+            Full a -> runOptionalT $ f a
+            Empty -> pure Empty
+      )
 
 -- | A `Logger` is a pair of a list of log values (`[l]`) and an arbitrary value (`a`).
 data Logger l a
-    = Logger (List l) a
-    deriving (Eq, Show)
+  = Logger (List l) a
+  deriving (Eq, Show)
 
 {- | Implement the `Functor` instance for `Logger
 
@@ -325,12 +336,11 @@ data Logger l a
 Logger [1,2] 6
 -}
 instance Functor (Logger l) where
-    (<$>) ::
-        (a -> b) ->
-        Logger l a ->
-        Logger l b
-    (<$>) =
-        error "todo: Course.StateT (<$>)#instance (Logger l)"
+  (<$>) ::
+    (a -> b) ->
+    Logger l a ->
+    Logger l b
+  f <$> Logger l a = Logger l (f a)
 
 {- | Implement the `Applicative` instance for `Logger`.
 
@@ -341,18 +351,16 @@ Logger [] "table"
 Logger [1,2,3,4] 10
 -}
 instance Applicative (Logger l) where
-    pure ::
-        a ->
-        Logger l a
-    pure =
-        error "todo: Course.StateT pure#instance (Logger l)"
+  pure ::
+    a ->
+    Logger l a
+  pure = Logger Nil
 
-    (<*>) ::
-        Logger l (a -> b) ->
-        Logger l a ->
-        Logger l b
-    (<*>) =
-        error "todo: Course.StateT (<*>)#instance (Logger l)"
+  (<*>) ::
+    Logger l (a -> b) ->
+    Logger l a ->
+    Logger l b
+  Logger l1 f <*> Logger l2 a = Logger (l1 ++ l2) (f a)
 
 {- | Implement the `Monad` instance for `Logger`.
 The `bind` implementation must append log values to maintain associativity.
@@ -361,12 +369,11 @@ The `bind` implementation must append log values to maintain associativity.
 Logger [1,2,4,5] 6
 -}
 instance Monad (Logger l) where
-    (=<<) ::
-        (a -> Logger l b) ->
-        Logger l a ->
-        Logger l b
-    (=<<) =
-        error "todo: Course.StateT (=<<)#instance (Logger l)"
+  (=<<) ::
+    (a -> Logger l b) ->
+    Logger l a ->
+    Logger l b
+  f =<< Logger l a = let Logger l2 b = f a in Logger (l ++ l2) b
 
 {- | A utility function for producing a `Logger` with one log value.
 
@@ -374,11 +381,10 @@ instance Monad (Logger l) where
 Logger [1] 2
 -}
 log1 ::
-    l ->
-    a ->
-    Logger l a
-log1 =
-    error "todo: Course.StateT#log1"
+  l ->
+  a ->
+  Logger l a
+log1 l = Logger (pure l)
 
 {- | Remove all duplicate integers from a list. Produce a log as you go.
 If there is an element above 100, then abort the entire computation and produce no result.
@@ -396,20 +402,35 @@ Logger ["even number: 2","even number: 2","even number: 6"] (Full [1,2,3,6])
 Logger ["even number: 2","even number: 2","even number: 6","aborting > 100: 106"] Empty
 -}
 distinctG ::
-    (Integral a, Show a) =>
-    List a ->
-    Logger Chars (Optional (List a))
-distinctG =
-    error "todo: Course.StateT#distinctG"
+  (Integral a, Show a) =>
+  List a ->
+  Logger Chars (Optional (List a))
+distinctG xs = runOptionalT (evalT (filtering step xs) S.empty)
+ where
+  step :: (Integral a, Show a) => a -> StateT (S.Set a) (OptionalT (Logger Chars)) Bool
+  step a =
+    if a > 100
+      then abort ("aborting > 100: " ++ show' a)
+      else do
+        if even a then logMsg ("even number: " ++ show' a) else pure ()
+        s <- getT
+        putT (S.insert a s)
+        pure (S.notMember a s)
+
+abort :: Chars -> StateT (S.Set a1) (OptionalT (Logger Chars)) Bool
+abort msg = StateT (\_ -> OptionalT (log1 msg Empty))
+
+logMsg :: Chars -> StateT (S.Set a1) (OptionalT (Logger Chars)) ()
+logMsg msg = StateT $ \s -> OptionalT $ log1 msg (Full ((), s))
 
 onFull ::
-    (Applicative k) =>
-    (t -> k (Optional a)) ->
-    Optional t ->
-    k (Optional a)
+  (Applicative k) =>
+  (t -> k (Optional a)) ->
+  Optional t ->
+  k (Optional a)
 onFull g o =
-    case o of
-        Empty ->
-            pure Empty
-        Full a ->
-            g a
+  case o of
+    Empty ->
+      pure Empty
+    Full a ->
+      g a
