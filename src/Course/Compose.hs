@@ -12,43 +12,41 @@ import Course.Monad
 -- Exactly one of these exercises will not be possible to achieve. Determine which.
 
 newtype Compose f g a
-  = Compose (f (g a))
-  deriving (Show, Eq)
+    = Compose (f (g a))
+    deriving (Show, Eq)
 
 -- Implement a Functor instance for Compose
 instance
-  (Functor f, Functor g) =>
-  Functor (Compose f g)
-  where
-  f <$> (Compose h) = Compose ((f <$>) <$> h)
+    (Functor f, Functor g) =>
+    Functor (Compose f g)
+    where
+    f <$> (Compose h) = Compose ((f <$>) <$> h)
 
 instance
-  (Applicative f, Applicative g) =>
-  Applicative (Compose f g)
-  where
-  -- Implement the pure function for an Applicative instance for Compose
-  pure =
-    error "todo: Course.Compose pure#instance (Compose f g)"
+    (Applicative f, Applicative g) =>
+    Applicative (Compose f g)
+    where
+    -- Implement the pure function for an Applicative instance for Compose
+    pure a = Compose (pure (pure a))
 
-  -- Implement the (<*>) function for an Applicative instance for Compose
-  (<*>) =
-    error "todo: Course.Compose (<*>)#instance (Compose f g)"
+    -- Implement the (<*>) function for an Applicative instance for Compose
+    Compose f <*> Compose ca = Compose ((<*>) <$> f <*> ca)
 
 instance
-  (Monad f, Monad g) =>
-  Monad (Compose f g)
-  where
-  -- Implement the (=<<) function for a Monad instance for Compose
-  (=<<) =
-    error "todo: Course.Compose (=<<)#instance (Compose f g)"
+    (Monad f, Monad g) =>
+    Monad (Compose f g)
+    where
+    -- Implement the (=<<) function for a Monad instance for Compose
+    (=<<) =
+        error "todo: Course.Compose (=<<)#instance (Compose f g)"
 
 -- Note that the inner g is Contravariant but the outer f is
 -- Functor. We would not be able to write an instance if both were
 -- Contravariant; why not?
 instance
-  (Functor f, Contravariant g) =>
-  Contravariant (Compose f g)
-  where
-  -- Implement the (>$<) function for a Contravariant instance for Compose
-  (>$<) =
-    error "todo: Course.Compose (>$<)#instance (Compose f g)"
+    (Functor f, Contravariant g) =>
+    Contravariant (Compose f g)
+    where
+    -- Implement the (>$<) function for a Contravariant instance for Compose
+    (>$<) :: (Functor f, Contravariant g) => (b -> a) -> Compose f g a -> Compose f g b
+    f >$< Compose fga = Compose ((>$<) f <$> fga)

@@ -14,11 +14,11 @@ and I'll answer 'True' or 'False'.
 data Predicate a = Predicate (a -> Bool)
 
 runPredicate ::
-  Predicate a ->
-  a ->
-  Bool
+    Predicate a ->
+    a ->
+    Bool
 runPredicate (Predicate f) =
-  f
+    f
 
 {- | A 'Comparison' looks at two things and says whether the first is
 smaller, equal to, or larger than the second. 'Ordering' is a
@@ -28,12 +28,12 @@ constructors 'LT', 'EQ', and 'GT'.
 data Comparison a = Comparison (a -> a -> Ordering)
 
 runComparison ::
-  Comparison a ->
-  a ->
-  a ->
-  Ordering
+    Comparison a ->
+    a ->
+    a ->
+    Ordering
 runComparison (Comparison f) =
-  f
+    f
 
 {- | All this type does is swap the arguments around. We'll see why we
 want it when we look at its 'Contravariant' instance.
@@ -41,9 +41,9 @@ want it when we look at its 'Contravariant' instance.
 data SwappedArrow a b = SwappedArrow (b -> a)
 
 runSwappedArrow ::
-  SwappedArrow a b ->
-  b ->
-  a
+    SwappedArrow a b ->
+    b ->
+    a
 runSwappedArrow (SwappedArrow f) = f
 
 {- | All instances of the `Contravariant` type-class must satisfy two
@@ -62,11 +62,11 @@ can turn @b@ into @a@ (i.e., with the first argument to (>$<)')
 then you can make your 'Contravariant' accept @b@ instead.
 -}
 class Contravariant k where
-  -- Pronounced, contramap.
-  (>$<) ::
-    (b -> a) ->
-    k a ->
-    k b
+    -- Pronounced, contramap.
+    (>$<) ::
+        (b -> a) ->
+        k a ->
+        k b
 
 infixl 4 >$<
 
@@ -82,11 +82,11 @@ infixl 4 >$<
 False
 -}
 instance Contravariant Predicate where
-  (>$<) ::
-    (b -> a) ->
-    Predicate a ->
-    Predicate b
-  f >$< (Predicate a) = Predicate (a . f)
+    (>$<) ::
+        (b -> a) ->
+        Predicate a ->
+        Predicate b
+    f >$< (Predicate a) = Predicate (a . f)
 
 {- | Use the function before comparing.
 
@@ -94,11 +94,11 @@ instance Contravariant Predicate where
 GT
 -}
 instance Contravariant Comparison where
-  (>$<) ::
-    (b -> a) ->
-    Comparison a ->
-    Comparison b
-  f >$< (Comparison g) = Comparison (on g f)
+    (>$<) ::
+        (b -> a) ->
+        Comparison a ->
+        Comparison b
+    f >$< (Comparison g) = Comparison (on g f)
 
 -- on :: (a -> a -> b) -> (c -> a) -> c -> c -> b
 -- on f g x y = f (g x) (g y)
@@ -112,11 +112,11 @@ right shape.
 15
 -}
 instance Contravariant (SwappedArrow t) where
-  (>$<) ::
-    (b -> a) ->
-    SwappedArrow x a ->
-    SwappedArrow x b
-  f >$< SwappedArrow g = SwappedArrow (g . f)
+    (>$<) ::
+        (b -> a) ->
+        SwappedArrow x a ->
+        SwappedArrow x b
+    f >$< SwappedArrow g = SwappedArrow (g . f)
 
 {- | If we give our 'Contravariant' an @a@, then we can "accept" any
 @b@ by ignoring it.
@@ -124,8 +124,8 @@ instance Contravariant (SwappedArrow t) where
 prop> \x -> runPredicate (3 >$ Predicate odd) x == True
 -}
 (>$) ::
-  (Contravariant k) =>
-  a ->
-  k a ->
-  k b
+    (Contravariant k) =>
+    a ->
+    k a ->
+    k b
 a >$ ka = const a >$< ka
